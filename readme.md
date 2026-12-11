@@ -116,5 +116,4 @@ When changing the grammar, with the [tree-sitter CLI](https://tree-sitter.github
    (`[grammars.plantuml]`) to the new commit.
 
 ## Acknowledgments
-
-- Earlier versions used the tree-sitter grammar by Szeliga ([tree-sitter-plantuml](https://github.com/Szeliga/tree-sitter-plantuml)), maintained fork by bemyak ([tree-sitter-plantuml](https://github.com/bemyak/tree-sitter-plantuml))
+This is a fork of [zed-plantuml](https://github.com/gabeins/zed-plantuml) by Gabriel Silva <gabe@gabe.id>. Since almost all the code has been refactored, I removed his name from authors.
