@@ -1,18 +1,19 @@
 # Functions shared by the preview tasks.
 #
 # `node preview/build.mjs` joins this file with each task script into
-# languages/plantuml/tasks.json. Before running a task, Zed replaces the
-# variables ZED_FILE and ZED_STEM with the path and name of the current file.
+# languages/plantuml/tasks.json, after a line that sets `preview_format` to the
+# task's format: png or svg. Before running a task, Zed replaces the variables
+# ZED_FILE and ZED_STEM with the path and name of the current file.
 
 # Finds the current file and where its preview goes.
-# Usage: locate_preview <format used unless PLANTUML_FORMAT is set: png or svg>
+# Usage: locate_preview <format: png or svg>
 locate_preview() {
   source_file="$ZED_FILE"
-  format=$(first_non_empty "$PLANTUML_FORMAT" "$1")
+  format="$1"
   preview_dir="$(previews_root)/$(path_hash "$source_file")"
   preview_file="$preview_dir/$ZED_STEM.$format"
-  watcher_pid_file="$preview_dir/watcher.pid"
-  watcher_log_file="$preview_dir/watcher.log"
+  watcher_pid_file="$preview_dir/watcher-$format.pid"
+  watcher_log_file="$preview_dir/watcher-$format.log"
   mkdir -p "$preview_dir" || exit 1
 }
 

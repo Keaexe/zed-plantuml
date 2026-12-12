@@ -1,8 +1,7 @@
 # PlantUML: Live Preview
 #
-# Renders the current file as an SVG and opens it, then renders it again each
-# time the file changes. Zed's image viewer does not reload images, but its SVG
-# preview (the eye icon) follows the file.
+# Renders the current file and opens it, like "PlantUML: Preview", then renders
+# it again each time the file changes. Each format has its own watcher.
 #
 # The watcher runs in the background, so that the task and its terminal end at
 # once. It stops when Zed exits, when the file is deleted, or with the task
@@ -46,7 +45,7 @@ zed_process_id() {
   fi
 }
 
-locate_preview svg
+locate_preview "$preview_format"
 require_tools
 
 if running_watcher > /dev/null; then

@@ -1,7 +1,7 @@
 // Builds languages/plantuml/tasks.json from the scripts of this folder.
 //
 // Zed runs each task as a single shell command, so every command is made of
-// common.sh followed by the task's script.
+// a line setting the task's format, common.sh, and the task's script.
 //
 //   node preview/build.mjs           Writes tasks.json.
 //   node preview/build.mjs --check   Fails if tasks.json is not up to date.
@@ -14,18 +14,21 @@ const TASKS_FILE = new URL('../languages/plantuml/tasks.json', import.meta.url);
 // tag are offered by the run button in the gutter.
 const RUN_BUTTON_TAG = 'plantuml-preview';
 
+// Zed lists the tasks in this order: the first one is the default.
 const TASKS = [
-  { label: 'PlantUML: Preview', script: 'preview.sh', tags: [RUN_BUTTON_TAG] },
-  { label: 'PlantUML: Live Preview', script: 'live-preview.sh', tags: [RUN_BUTTON_TAG] },
+  { label: 'PlantUML: Live Preview (PNG)', script: 'live-preview.sh', format: 'png', tags: [RUN_BUTTON_TAG] },
+  { label: 'PlantUML: Preview (PNG)', script: 'preview.sh', format: 'png', tags: [RUN_BUTTON_TAG] },
+  { label: 'PlantUML: Live Preview (SVG)', script: 'live-preview.sh', format: 'svg', tags: [RUN_BUTTON_TAG] },
+  { label: 'PlantUML: Preview (SVG)', script: 'preview.sh', format: 'svg', tags: [RUN_BUTTON_TAG] },
   { label: 'PlantUML: Stop Live Preview', script: 'stop-live-preview.sh', tags: [] },
 ];
 
 // The variables Zed fills in. Zed drops a task that uses another `ZED_` one.
 const ZED_VARIABLES = ['ZED_FILE', 'ZED_STEM'];
 
-const tasks = TASKS.map(({ label, script, tags }) => ({
+const tasks = TASKS.map(({ label, script, format, tags }) => ({
   label,
-  command: commandFor(script),
+  command: commandFor(script, format),
   save: 'current',
   // Show no terminal: the image is the result. A failed task keeps its
   // terminal tab, to show the error.
@@ -49,8 +52,9 @@ if (process.argv.includes('--check')) {
   writeFileSync(TASKS_FILE, json);
 }
 
-function commandFor(script) {
-  const command = read('common.sh') + '\n' + read(script);
+function commandFor(script, format) {
+  const formatLine = format ? `preview_format=${format}\n\n` : '';
+  const command = formatLine + read('common.sh') + '\n' + read(script);
   checkZedVariables(command, script);
   // Zed reads `$$` as an escaped `$`: double it to keep the shell's `$$`.
   return command.replaceAll('$$', () => '$$$$');
