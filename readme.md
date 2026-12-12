@@ -18,12 +18,12 @@ For the preview, also install:
 
 Click the **▶** next to `@startuml`, and choose:
 
-- **PlantUML: Live Preview** to render the diagram again on every save.
-  It opens as SVG code: click the **eye icon** in its toolbar to see the diagram.
-- **PlantUML: Preview** to render the diagram once, as an image.
-- **PlantUML: Stop Live Preview** to stop the live preview.
+- **PlantUML: Live Preview (PNG)**, the default, to render the diagram again on every save;
+- **PlantUML: Preview (PNG)** to render it once;
+- **PlantUML: Live Preview (SVG)** or **Preview (SVG)** for a vector image. It opens as SVG code: click the **eye icon** in its toolbar to see the diagram;
+- **PlantUML: Stop Live Preview** to stop the live previews.
 
-To open the live preview on the right with `ctrl-k v` (`cmd-k v` on macOS), add this to your keymap (`zed: open keymap`):
+To open the live preview on the right with `ctrl-k v` (`cmd-k v` on macOS), add this to your keymap :
 
 ```jsonc
 {
@@ -31,7 +31,7 @@ To open the live preview on the right with `ctrl-k v` (`cmd-k v` on macOS), add 
   "bindings": {
     "ctrl-k v": [
       "action::Sequence",
-      ["pane::SplitRight", ["task::Spawn", { "task_name": "PlantUML: Live Preview" }]]
+      ["pane::SplitRight", ["task::Spawn", { "task_name": "PlantUML: Live Preview (PNG)" }]]
     ]
   }
 }
@@ -42,15 +42,18 @@ To update the preview as you type, turn on autosave in your settings:
 
 ## Configure
 
-No configuration is needed. If you want to change something, set these environment variables in the shell Zed starts from, or in `terminal.env` in your Zed settings:
+Nothing to configure. To change a default, add a variable to your Zed settings :
 
-| Variable               | Use                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------- |
-| `PLANTUML_JAR`         | Path to `plantuml.jar`, if you have the jar rather than the `plantuml` command. |
-| `PLANTUML_FONT`        | Font of the live preview's text.                                                |
-| `PLANTUML_FORMAT`      | `png` or `svg`, to use one format for both previews.                            |
-| `PLANTUML_PREVIEW_DIR` | Folder of the previews (default: `~/.cache/zed-plantuml`).                      |
-| `PLANTUML_ZED_CLI`     | Path to the Zed CLI, if it is not in your `PATH`.                               |
+```jsonc
+"terminal": { "env": { "PLANTUML_FONT": "DejaVu Sans" } }
+```
+
+| Variable               | Set it to                    | Default                 |
+| ---------------------- | ---------------------------- | ----------------------- |
+| `PLANTUML_JAR`         | the path of `plantuml.jar`   | the `plantuml` command  |
+| `PLANTUML_FONT`        | the font of SVG previews     | the diagram's font      |
+| `PLANTUML_PREVIEW_DIR` | the folder of the previews   | `~/.cache/zed-plantuml` |
+| `PLANTUML_ZED_CLI`     | the path of the Zed CLI      | the `zed` command       |
 
 ## Limitations
 
@@ -72,16 +75,17 @@ Zed extensions cannot add panels or toolbar buttons. The extension is built from
 | Run button (▶)      | `languages/plantuml/runnables.scm`                     |
 | Preview tasks       | `preview/`, built into `languages/plantuml/tasks.json` |
 
-### Grammar
+#### Grammar
 
 PlantUML has many diagram types, each with its own syntax. Rather than modelling all of them, the grammar reads each line as a sequence of tokens: keywords, names, arrows, strings, stereotypes, colours… A few constructs get their own node: diagrams, `{ }` blocks, notes, title lines and preprocessor directives. The grammar accepts any character, so syntax it does not know gets less colour instead of breaking the rest of the file.
 
-### Preview
+#### Preview
 
 The preview tasks run your local PlantUML: diagrams never leave your machine. Previews are written to `~/.cache/zed-plantuml/`, never into your project, and opened with the Zed CLI.
 
-- **Preview** renders a PNG, shown by Zed's image viewer.
-- **Live Preview** renders an SVG, because Zed's image viewer does not reload images, while its SVG preview follows the file. A background process renders the diagram again whenever the file changes. It stops when Zed exits, when the file is deleted, or with **Stop Live Preview**.
+- A **PNG** is shown by Zed's image viewer.
+- An **SVG** opens as code, and Zed's SVG preview (the eye icon) draws it.
+- A **live preview** starts a background process that renders the diagram again whenever the file changes. Each format has its own. It stops when Zed exits, when the file is deleted, or with **Stop Live Preview**.
 
 Zed draws SVG files differently from browsers, so each SVG is adjusted:
 
@@ -94,7 +98,7 @@ Zed draws SVG files differently from browsers, so each SVG is adjusted:
 2. In Zed, run `zed: install dev extension` and select the repository folder.
 3. After a change, click **Rebuild** on the extension in the extensions page.
 
-### Preview tasks
+#### Preview tasks
 
 The scripts are in `preview/`: `common.sh` holds the shared functions, and each task has its own script. Zed needs each task as a single command in `languages/plantuml/tasks.json`, so after a change, rebuild that file with [Node.js](https://nodejs.org):
 
@@ -104,7 +108,7 @@ node preview/build.mjs
 
 The scripts run with `/bin/sh`, so they must be POSIX. Zed replaces its variables in the command before the shell runs it, and the build checks the two rules this implies: use no `ZED_` variable other than `ZED_FILE` and `ZED_STEM`, and no `${name:-default}` (use `first_non_empty`).
 
-### Grammar
+#### Grammar
 
 With the [tree-sitter CLI](https://tree-sitter.github.io/tree-sitter/creating-parsers/1-getting-started.html) (version 0.25), in `grammar/`:
 
